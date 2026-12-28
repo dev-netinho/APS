@@ -1,0 +1,31 @@
+services:
+  aps:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: olua-aps
+    restart: unless-stopped
+    networks:
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik-public"
+      - "traefik.http.routers.olua-aps.rule=Host(`aps.olua.me`)"
+      - "traefik.http.routers.olua-aps.entrypoints=web"
+      - "traefik.http.routers.olua-aps-secure.rule=Host(`aps.olua.me`)"
+      - "traefik.http.routers.olua-aps-secure.entrypoints=websecure"
+      - "traefik.http.routers.olua-aps-secure.tls=true"
+      - "traefik.http.routers.olua-aps-secure.tls.certresolver=let-enc"
+      - "traefik.http.routers.olua-aps-path.rule=Host(`olua.me`) && PathPrefix(`/aps`)"
+      - "traefik.http.routers.olua-aps-path.entrypoints=web"
+      - "traefik.http.routers.olua-aps-path.priority=2000"
+      - "traefik.http.routers.olua-aps-path-secure.rule=Host(`olua.me`) && PathPrefix(`/aps`)"
+      - "traefik.http.routers.olua-aps-path-secure.entrypoints=websecure"
+      - "traefik.http.routers.olua-aps-path-secure.tls=true"
+      - "traefik.http.routers.olua-aps-path-secure.tls.certresolver=let-enc"
+      - "traefik.http.routers.olua-aps-path-secure.priority=2000"
+      - "traefik.http.services.olua-aps.loadbalancer.server.port=80"
+
+networks:
+  traefik-public:
+    external: true
